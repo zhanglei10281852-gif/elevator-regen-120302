@@ -1,0 +1,166 @@
+{
+  "events": [
+    {
+      "receivedAt": 76,
+      "device": "E1",
+      "type": "motion",
+      "payload": {
+        "run": "old7",
+        "version": "a1",
+        "direction": "down",
+        "bandKg": [
+          0,
+          18
+        ],
+        "from": 53,
+        "to": 74
+      }
+    },
+    {
+      "receivedAt": 77,
+      "device": "DC",
+      "type": "interval",
+      "payload": {
+        "run": "old7",
+        "from": 53,
+        "to": 74,
+        "routedWh": [
+          44,
+          52
+        ],
+        "storeHeadroomWh": 118
+      }
+    },
+    {
+      "receivedAt": 87,
+      "device": "E1",
+      "type": "config",
+      "payload": {
+        "job": "U1",
+        "stage": "received",
+        "version": "v3",
+        "at": 86
+      }
+    },
+    {
+      "receivedAt": 94,
+      "device": "E2",
+      "type": "door",
+      "payload": {
+        "job": "U8",
+        "stage": "boarding",
+        "floor": "L",
+        "at": 92
+      }
+    },
+    {
+      "receivedAt": 109,
+      "device": "E1",
+      "type": "config",
+      "payload": {
+        "job": "U1",
+        "stage": "running",
+        "version": "v3",
+        "at": 108
+      }
+    },
+    {
+      "receivedAt": 113,
+      "device": "DC",
+      "type": "store",
+      "payload": {
+        "at": 112,
+        "remainingWh": [
+          55,
+          75
+        ]
+      }
+    },
+    {
+      "receivedAt": 128,
+      "device": "E2",
+      "type": "arrival",
+      "payload": {
+        "job": "U8",
+        "floor": "H",
+        "at": 125
+      }
+    },
+    {
+      "receivedAt": 138,
+      "device": "E2",
+      "type": "door",
+      "payload": {
+        "job": "U8",
+        "stage": "departed",
+        "floor": "H",
+        "at": 136
+      }
+    },
+    {
+      "receivedAt": 152,
+      "device": "DC",
+      "type": "store",
+      "payload": {
+        "at": 150,
+        "remainingWh": [
+          102,
+          130
+        ]
+      }
+    },
+    {
+      "receivedAt": 158,
+      "device": "E1",
+      "type": "motion",
+      "payload": {
+        "run": "new8",
+        "version": "v3",
+        "direction": "down",
+        "bandKg": [
+          8,
+          18
+        ],
+        "from": 137,
+        "to": 157
+      }
+    },
+    {
+      "receivedAt": 162,
+      "device": "DC",
+      "type": "interval",
+      "payload": {
+        "run": "new8",
+        "from": 138,
+        "to": 157,
+        "routedWh": [
+          51,
+          61
+        ],
+        "storeHeadroomWh": 66
+      }
+    },
+    {
+      "receivedAt": 174,
+      "device": "E3",
+      "type": "door",
+      "payload": {
+        "job": "U9",
+        "stage": "boarding",
+        "floor": "L",
+        "at": 173
+      }
+    },
+    {
+      "receivedAt": 194,
+      "device": "E1",
+      "type": "config",
+      "payload": {
+        "job": "U1",
+        "stage": "reported",
+        "version": "v3",
+        "at": 190
+      }
+    }
+  ]
+}
