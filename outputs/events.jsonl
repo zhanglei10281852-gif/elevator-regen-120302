@@ -1,0 +1,34 @@
+{"receivedAt":76,"device":"E1","type":"motion","payload":{"run":"old7","version":"a1","direction":"down","bandKg":[0,18],"from":53,"to":74}}
+{"receivedAt":77,"device":"DC","type":"interval","payload":{"run":"old7","from":53,"to":74,"routedWh":[44,52],"storeHeadroomWh":118}}
+{"receivedAt":87,"device":"E1","type":"config","payload":{"job":"U1","stage":"received","version":"v3","at":86}}
+{"receivedAt":94,"device":"E2","type":"door","payload":{"job":"U8","stage":"boarding","floor":"L","at":92}}
+{"receivedAt":109,"device":"E1","type":"config","payload":{"job":"U1","stage":"running","version":"v3","at":108}}
+{"receivedAt":113,"device":"DC","type":"store","payload":{"at":112,"remainingWh":[55,75]}}
+{"receivedAt":128,"device":"E2","type":"arrival","payload":{"job":"U8","floor":"H","at":125}}
+{"receivedAt":138,"device":"E2","type":"door","payload":{"job":"U8","stage":"departed","floor":"H","at":136}}
+{"receivedAt":152,"device":"DC","type":"store","payload":{"at":150,"remainingWh":[102,130]}}
+{"receivedAt":158,"device":"E1","type":"motion","payload":{"run":"new8","version":"v3","direction":"down","bandKg":[8,18],"from":137,"to":157}}
+{"receivedAt":162,"device":"DC","type":"interval","payload":{"run":"new8","from":138,"to":157,"routedWh":[51,61],"storeHeadroomWh":66}}
+{"receivedAt":174,"device":"E3","type":"door","payload":{"job":"U9","stage":"boarding","floor":"L","at":173}}
+{"receivedAt":194,"device":"E1","type":"config","payload":{"job":"U1","stage":"reported","version":"v3","at":190}}
+{"receivedAt":195,"device":"E3","type":"arrival","payload":{"job":"U9","floor":"M","at":192},"_source":"simulated"}
+{"receivedAt":205,"device":"E3","type":"door","payload":{"job":"U9","stage":"departed","floor":"M","at":203},"_source":"simulated"}
+{"receivedAt":274,"device":"DC","type":"store","payload":{"at":272,"remainingWh":[498,506]},"_source":"simulated"}
+{"receivedAt":205,"device":"E1","type":"control","payload":{"job":"U2","kind":"service","state":"disabled","at":204,"note":"维修锁定：群控不再向 E1 派单"},"_source":"simulated"}
+{"receivedAt":210,"device":"E1","type":"config","payload":{"job":"U2","stage":"received","version":"v3","at":209},"_source":"simulated"}
+{"receivedAt":216,"device":"E1","type":"config","payload":{"job":"U2","stage":"running","version":"v3","at":215},"_source":"simulated"}
+{"receivedAt":222,"device":"E1","type":"control","payload":{"job":"U2","kind":"reset","state":"reset","at":221,"note":"配置应用后控制器复位重启"},"_source":"simulated"}
+{"receivedAt":229,"device":"E1","type":"config","payload":{"job":"U2","stage":"reported","version":"v3","at":228},"_source":"simulated"}
+{"receivedAt":234,"device":"E2","type":"door","payload":{"job":"U10","stage":"boarding","floor":"L","at":232},"_source":"simulated"}
+{"receivedAt":268,"device":"E2","type":"arrival","payload":{"job":"U10","floor":"H","at":265},"_source":"simulated"}
+{"receivedAt":278,"device":"E2","type":"door","payload":{"job":"U10","stage":"departed","floor":"H","at":276},"_source":"simulated"}
+{"receivedAt":223,"device":"E3","type":"door","payload":{"job":"U11","stage":"boarding","floor":"L","at":221},"_source":"simulated"}
+{"receivedAt":243,"device":"E3","type":"arrival","payload":{"job":"U11","floor":"M","at":240},"_source":"simulated"}
+{"receivedAt":253,"device":"E3","type":"door","payload":{"job":"U11","stage":"departed","floor":"M","at":251},"_source":"simulated"}
+{"receivedAt":307,"device":"E1","type":"motion","payload":{"run":"new9","version":"v3","direction":"down","bandKg":[8,18],"from":286,"to":306,"path":["M","L"],"car":"E1"},"_source":"simulated"}
+{"receivedAt":309,"device":"DC","type":"interval","payload":{"run":"new9","from":287,"to":306,"routedWh":[54,62],"storeHeadroomWh":100},"_source":"simulated"}
+{"receivedAt":310,"device":"DC","type":"store","payload":{"at":308,"remainingWh":[556,564]},"_source":"simulated"}
+{"receivedAt":316,"device":"E1","type":"control","payload":{"job":"U2","kind":"service","state":"enabled","at":315,"note":"受控测试通过并签收后恢复群控派车；可再进入注册楼段 L/M/H"},"_source":"simulated"}
+{"receivedAt":320,"device":"E1","type":"door","payload":{"job":"U12","stage":"boarding","floor":"L","at":318},"_source":"simulated"}
+{"receivedAt":340,"device":"E1","type":"arrival","payload":{"job":"U12","floor":"M","at":337},"_source":"simulated"}
+{"receivedAt":350,"device":"E1","type":"door","payload":{"job":"U12","stage":"departed","floor":"M","at":348},"_source":"simulated"}

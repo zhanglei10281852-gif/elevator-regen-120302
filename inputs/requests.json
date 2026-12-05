@@ -1,0 +1,100 @@
+{
+  "schema": "elevator-regen-requests/v1",
+  "note": "项目导入的新接送预约与 E1 更新请求；时间轴与 inputs/telemetry.json 一致（场景秒），200s 起为后半班联调。",
+  "importedAt": 200,
+  "strategy": "reliable-first",
+  "policy": {
+    "timeBaseS": 200,
+    "personKg": 75,
+    "capacityPeople": { "E1": 8, "E2": 8, "E3": 4 },
+    "doorOpenS": 2,
+    "settleS": 3,
+    "doorCycleS": 11,
+    "edgeTravelS": { "L-M": 16, "M-H": 14 },
+    "initialPositions": { "E1": "M", "E2": "H", "E3": "L" },
+    "liveStore": {
+      "at": 200,
+      "remainingWh": [548, 556],
+      "acceptanceHeadroomWh": 50,
+      "note": "新班次开局储能已近满（600Wh 上限），短窗口可接收余量仅 50Wh，低于对照条件 85Wh 与工单 reserveWh 90。"
+    },
+    "energyTargetHeadroomWh": 100,
+    "auxDischargeW": 2500,
+    "maintenance": {
+      "disableCommandAt": 201,
+      "disableAckAt": 204,
+      "configReceivedAt": 209,
+      "configRunningAt": 215,
+      "resetAt": 221,
+      "configReportedAt": 228,
+      "checklistAt": 280,
+      "testStartAt": 286,
+      "testEndAt": 306,
+      "signoffAt": 312,
+      "reenableAt": 315,
+      "reenableAckAt": 316
+    },
+    "test": {
+      "runId": "new9",
+      "car": "E1",
+      "version": "v3",
+      "direction": "down",
+      "path": ["M", "L"],
+      "motionFrom": 286,
+      "motionTo": 306,
+      "intervalFrom": 287,
+      "intervalTo": 306,
+      "loadBandKg": [8, 18],
+      "routedWh": [54, 62],
+      "headroomWh": 100
+    }
+  },
+  "bookings": [
+    {
+      "id": "U10",
+      "car": "E2",
+      "origin": "L",
+      "target": "H",
+      "accessible": true,
+      "people": 2,
+      "pick": [206, 246],
+      "agreedRoute": ["L", "M", "H"],
+      "title": "临近的无障碍转运（需确定有通道的轿厢）"
+    },
+    {
+      "id": "U11",
+      "car": "E3",
+      "origin": "L",
+      "target": "M",
+      "accessible": false,
+      "people": 3,
+      "pick": [208, 258],
+      "agreedRoute": ["L", "M"],
+      "title": "普通梯应急分担约定 L-M 楼段"
+    },
+    {
+      "id": "U12",
+      "car": "E1",
+      "origin": "L",
+      "target": "M",
+      "accessible": true,
+      "people": 1,
+      "pick": [310, 352],
+      "agreedRoute": ["L", "M"],
+      "title": "E1 恢复双梯后承接的后半班无障碍单"
+    }
+  ],
+  "updates": [
+    {
+      "job": "U2",
+      "slot": "U1",
+      "car": "E1",
+      "fromVersion": "a1",
+      "targetVersion": "v3",
+      "testS": 32,
+      "loadBandKg": [0, 45],
+      "reserveWh": 90,
+      "title": "E1 轿厢控制更新（a1 → v3）与受控回收测试"
+    }
+  ]
+}

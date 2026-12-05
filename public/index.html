@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%97%3C/text%3E%3C/svg%3E">
+<title>电梯更新检验与无障碍调度 · 本地联调终端</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --line: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --good: #22c55e; --bad: #ef4444;
+    --warn: #f59e0b; --accent: #38bdf8; --accent2: #818cf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { padding: 18px 24px; background: linear-gradient(120deg, #172554, #0f172a); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: .5px; }
+  header .sub { color: var(--muted); font-size: 12px; width: 100%; }
+  .spacer { flex: 1; }
+  button, select { background: var(--accent); color: #082f49; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .55; cursor: wait; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-weight: 400; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .badge.good { background: rgba(34,197,94,.15); color: var(--good); border: 1px solid rgba(34,197,94,.4); }
+  .badge.bad { background: rgba(239,68,68,.15); color: var(--bad); border: 1px solid rgba(239,68,68,.4); }
+  .badge.warn { background: rgba(245,158,11,.15); color: var(--warn); border: 1px solid rgba(245,158,11,.4); }
+  .badge.info { background: rgba(56,189,248,.15); color: var(--accent); border: 1px solid rgba(56,189,248,.4); }
+  main { padding: 20px 24px 60px; max-width: 1400px; margin: 0 auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card .k { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .card .v { font-size: 22px; font-weight: 800; }
+  .card .d { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.5; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 4px; height: 16px; background: var(--accent); border-radius: 2px; }
+  h3 { font-size: 13.5px; margin: 18px 0 8px; color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  tr:hover td { background: rgba(56,189,248,.05); }
+  .ok { color: var(--good); font-weight: 700; }
+  .no { color: var(--bad); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .gate-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 8px; }
+  .gate { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; line-height: 1.5; }
+  .gate .t { font-weight: 700; margin-bottom: 2px; }
+  .pair { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: rgba(15,23,42,.35); }
+  .pair.invalid { border-color: rgba(239,68,68,.45); }
+  .pair.valid { border-color: rgba(34,197,94,.45); }
+  .metrics { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .metric { background: var(--panel2); border-radius: 8px; padding: 8px 12px; min-width: 130px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 16px; font-weight: 800; }
+  .note { background: rgba(245,158,11,.08); border-left: 3px solid var(--warn); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.7; margin: 8px 0; }
+  .guard li { margin-bottom: 6px; line-height: 1.6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .events-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .events-wrap table { font-size: 11.5px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot.imp { background: var(--accent2); } .dot.sim { background: var(--good); } .dot.inj { background: var(--warn); }
+  #toast { position: fixed; right: 20px; bottom: 20px; background: var(--panel2); border: 1px solid var(--line); padding: 12px 18px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 380px; }
+  #toast.show { opacity: 1; }
+  .foot { color: var(--muted); font-size: 12px; line-height: 1.7; }
+  code { background: var(--panel2); padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🛗 电梯更新检验与无障碍调度 · 本地联调终端</h1>
+    <div class="sub">Node.js 零依赖服务 · 模拟轿厢 / 门锁 / 分路表 / 储能 / 检验终端 · 时间轴为场景秒</div>
+  </div>
+  <div class="spacer"></div>
+  <select id="strategy" title="排班策略">
+    <option value="reliable-first">方案B：可靠梯优先（本次默认）</option>
+    <option value="inspection-first">方案A：检验先短占吸收</option>
+  </select>
+  <button id="runBtn">▶ 重新执行全流程</button>
+  <button id="resetBtn" class="secondary">↺ 重置为导入证据</button>
+  <span id="health" class="badge info">连接中…</span>
+</header>
+
+<main>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>决策结论与排班时刻</h2>
+    <div id="decision"></div>
+    <h3>备选策略</h3>
+    <div id="options"></div>
+    <h3>排班 / 审计时间线</h3>
+    <div style="overflow-x:auto"><table id="scheduleTable"><thead><tr><th>t(s)</th><th>对象</th><th>动作</th><th>依据</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>① 值班室：凭门锁反馈确认已接走的预约</h2>
+    <p class="muted" style="margin-top:0">群控 arrival 只证明到层；door 的 boarding / departed 才证明登乘与离梯。</p>
+    <div style="overflow-x:auto"><table id="bookingsTable"><thead><tr>
+      <th>预约</th><th>路线</th><th>类型</th><th>人数</th><th>轿厢</th><th>状态</th><th>登乘证明</th><th>离梯证明</th><th>窗说明</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>② 回收效果：有效节能对照</h2>
+    <div id="comparisons"></div>
+    <h3>解释护栏（方向 / 载荷 / 可接收时间 / 证据范围）</h3>
+    <ul class="guard" id="guardrails"></ul>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <h2>③ 维修闸门与再进入楼段</h2>
+      <div id="maintenance"></div>
+      <h3>设备可再次进入的楼段</h3>
+      <div style="overflow-x:auto"><table id="reentryTable"><thead><tr><th>轿厢</th><th>无障碍</th><th>楼段</th><th>状态</th><th>依据</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section>
+      <h2>④ 储能与分路表</h2>
+      <div id="store"></div>
+      <h3>车辆 / 场地能力</h3>
+      <div style="overflow-x:auto"><table id="carsTable"><thead><tr><th>轿厢</th><th>版本</th><th>楼段</th><th>无障碍</th><th>空车 kg</th><th>当前位置</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>⑤ 设备来件流（原始 13 条 + 仿真 / 注入）</h2>
+    <div class="events-wrap"><table id="eventsTable"><thead><tr>
+      <th>#</th><th>receivedAt</th><th>来源</th><th>设备</th><th>类型</th><th>载荷</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="foot">原始来件保存在 <code>inputs/telemetry.json</code>（顺序与载荷原样保留，含补报/重送语义）；本服务产生的合成帧标记为 <span class="dot sim"></span>simulated，外部接入帧标记为 <span class="dot inj"></span>injected。完整报告见 <code>outputs/report.md</code> / <code>outputs/report.json</code>。</p>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const range = r => Array.isArray(r) ? `[${r[0]}, ${r[1]}]` : '—';
+function toast(msg, ok = true) { const t = $('#toast'); t.textContent = msg; t.style.borderColor = ok ? 'rgba(34,197,94,.5)' : 'rgba(239,68,68,.5)'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+async function api(path, opts) { const res = await fetch(path, opts); const data = await res.json(); if (!res.ok) throw new Error(data.error || res.status); return data; }
+
+function gateHtml(g) {
+  return `<div class="gate"><div class="t">${g.pass ? '<span class="ok">✅</span>' : '<span class="no">❌</span>'} ${esc(g.label)}</div><div class="muted">${esc(g.detail)}</div></div>`;
+}
+function proofHtml(p) {
+  if (!p) return '<span class="no">无门锁证明</span>';
+  const src = p.source === 'simulated' ? '<span class="badge warn">仿真</span>' : '<span class="badge info">来件</span>';
+  return `${src} <span class="mono">${esc(p.car)}@${esc(p.floor)} t=${esc(p.at)}</span>`;
+}
+
+function renderCards(r, state) {
+  const seeded = r.comparisons.seededPair;
+  const valid = r.comparisons.validPairs.length;
+  const reentryE1 = r.reentry.find(x => x.car === 'E1');
+  $('#cards').innerHTML = [
+    { k: '更新期间无障碍预约履约', v: r.decision.updateFeasibleWhileAccessible ? '可进行 ✅' : '不可行 ❌', d: '策略：' + r.decision.chosenStrategy },
+    { k: '凭门锁接走的预约', v: r.pickedUpBookings.length + ' 单', d: r.pickedUpBookings.join('、') },
+    { k: '有效节能对照', v: valid + ' 组', d: `既有 ${seeded.id} 裁决：${seeded.valid ? '有效' : '无效（' + seeded.failedGates.join(',') + '）'}` },
+    { k: 'E1 可再进入楼段', v: reentryE1.zones.join(' / '), d: reentryE1.status + ' @ t=' + (reentryE1.releasedAt ?? '—') },
+    { k: '设备来件 / 审计', v: state ? state.evidenceCounts ? Object.values(state.evidenceCounts).reduce((a,b)=>a+b,0) + ' 帧' : '—' : '—', d: '审计记录 ' + (r.audit?.length ?? 0) + ' 条；时钟终点 t=' + r.clockEndS }
+  ].map(c => `<div class="card"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)}</div><div class="d">${esc(c.d)}</div></div>`).join('');
+  $('#health').textContent = '服务在线'; $('#health').className = 'badge good';
+}
+
+function renderDecision(r) {
+  $('#decision').innerHTML = `<p style="line-height:1.8;margin:0">${esc(r.decision.summary)}</p>
+    <div class="note"><b>约束：</b><ul style="margin:6px 0 0;padding-left:18px">${r.decision.constraints.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>`;
+  $('#options').innerHTML = r.decision.optionsEvaluated.map(o =>
+    `<div class="gate" style="margin-bottom:8px"><div class="t">${o.feasible ? '<span class="ok">可行 ✅</span>' : '<span class="no">不可行 ❌</span>'} ${esc(o.title)}</div><div class="muted">${esc(o.basis)}</div></div>`).join('');
+  const tb = $('#scheduleTable').querySelector('tbody');
+  tb.innerHTML = r.decision.schedule.map(s => `<tr><td class="mono">${s.at}</td><td>${esc(s.target ?? '—')}</td><td>${esc(s.action)}</td><td class="muted">${esc(typeof s.detail === 'string' ? s.detail : JSON.stringify(s.detail ?? {}))}</td></tr>`).join('');
+}
+
+function renderBookings(r) {
+  $('#bookingsTable').querySelector('tbody').innerHTML = r.bookings.all.map(b => `<tr>
+    <td><b>${esc(b.id)}</b><div class="muted" style="font-size:11px">${esc(b.layer)}</div></td>
+    <td class="mono">${esc(b.origin)}→${esc(b.target)}</td>
+    <td>${b.accessible ? '<span class="badge good">无障碍</span>' : '<span class="badge warn">普通</span>'}</td>
+    <td>${b.people}</td>
+    <td class="mono">${esc(b.car ?? '—')}</td>
+    <td><span class="badge ${b.delivered ? 'good' : b.pickedUp ? 'warn' : 'bad'}">${esc(b.status)}</span>${b.occupiedSeconds != null ? `<div class="muted" style="font-size:11px">占用 ${b.occupiedSeconds}s</div>` : ''}</td>
+    <td>${proofHtml(b.pickupProof)}</td>
+    <td>${proofHtml(b.deliveryProof)}</td>
+    <td class="muted" style="max-width:260px">${esc(b.windowNote ?? '—')}</td>
+  </tr>`).join('');
+}
+
+function renderComparisons(r) {
+  const pairCard = (p, invalid) => `
+    <div class="pair ${invalid ? 'invalid' : 'valid'}">
+      <h3 style="margin-top:0">${esc(p.id)}（${esc(p.oldVersion)} → ${esc(p.newVersion)}）
+        <span class="badge ${p.valid ? 'good' : 'bad'}">${p.valid ? '有效对照' : '无效：' + p.failedGates.join('、')}</span>
+      </h3>
+      <div class="gate-list">${p.gates.map(gateHtml).join('')}</div>
+      <div class="metrics">
+        <div class="metric"><div class="k">旧段中值回收</div><div class="v">${p.metrics.old.routedMidWh} Wh</div><div class="k">${p.metrics.old.routedRateWhPerS} Wh/s · 余量 ${p.metrics.old.storeHeadroomWh}Wh</div></div>
+        <div class="metric"><div class="k">新段中值回收</div><div class="v">${p.metrics.new.routedMidWh} Wh</div><div class="k">${p.metrics.new.routedRateWhPerS} Wh/s · 余量 ${p.metrics.new.storeHeadroomWh}Wh</div></div>
+        ${p.delta ? `<div class="metric"><div class="k">强度归一变化</div><div class="v ${p.delta.ratePercent >= 0 ? 'ok' : 'no'}">${p.delta.ratePercent >= 0 ? '+' : ''}${p.delta.ratePercent}%</div><div class="k">${p.delta.rateWhPerSDelta >= 0 ? '+' : ''}${p.delta.rateWhPerSDelta} Wh/s · 中值 ${p.delta.midWhDelta >= 0 ? '+' : ''}${p.delta.midWhDelta}Wh</div></div>` : ''}
+      </div>
+      <p style="line-height:1.7;margin:6px 0 0">${esc(p.conclusion ?? '')}</p>
+    </div>`;
+  $('#comparisons').innerHTML = pairCard(r.comparisons.seededPair, true) + r.comparisons.validPairs.map(p => pairCard(p, false)).join('');
+  $('#guardrails').innerHTML = r.energyGuardrails.map(g => `<li>${esc(g)}</li>`).join('');
+}
+
+function renderMaintenance(r, state) {
+  const m = r.maintenance;
+  $('#maintenance').innerHTML = `
+    <p>工单 <b>${esc(m.job)}</b>（槽位 ${esc(m.slot)}）：<span class="mono">${esc(m.car)} ${esc(m.fromVersion)} → ${esc(m.targetVersion)}</span>，状态 <span class="badge good">${esc(m.state)}</span></p>
+    <div class="gate-list">${m.gates.map(gateHtml).join('')}</div>
+    ${m.resetEvents.length ? `<div class="note"><b>复位事件（不得据此推断测试完成）：</b>${m.resetEvents.map(x => `t=${x.at} ${esc(x.note)}`).join('；')}</div>` : ''}`;
+  $('#reentryTable').querySelector('tbody').innerHTML = r.reentry.map(x => `<tr>
+    <td class="mono"><b>${esc(x.car)}</b></td>
+    <td>${x.accessible ? '<span class="badge good">是</span>' : '<span class="badge warn">否</span>'}</td>
+    <td class="mono"><b>${x.zones.join('、')}</b></td>
+    <td><span class="badge ${x.status === 'released' ? 'good' : 'info'}">${esc(x.status)}</span>${x.releasedAt != null ? `<div class="muted" style="font-size:11px">t=${x.releasedAt}</div>` : ''}</td>
+    <td class="muted" style="max-width:340px">${x.basis.map(esc).join('；')}</td>
+  </tr>`).join('');
+  const store = state?.store;
+  if (store?.readings?.length) {
+    $('#store').innerHTML = `
+      <div class="metrics">
+        <div class="metric"><div class="k">储能上限</div><div class="v">${store.maxWh} Wh</div></div>
+        <div class="metric"><div class="k">可用功率</div><div class="v">${store.usableRateW} W</div></div>
+        <div class="metric"><div class="k">辅助放电</div><div class="v">${store.auxDischargeW} W</div></div>
+      </div>
+      <table><thead><tr><th>t</th><th>remainingWh 带</th><th>中值 SOC</th><th>SOC 余量</th></tr></thead><tbody>
+      ${store.readings.map(x => `<tr><td class="mono">${x.at}</td><td class="mono">${range(x.remainingWh)}</td><td>${x.socMidWh}</td><td>${x.socHeadroomWh}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="muted" style="font-size:12px">电表模型：modulusWh=${state.meter?.modulusWh}，correctionWh=${state.meter?.correctionWh}；正/反向寄存器各自只证明对应电流方向的电量范围。</p>`;
+  } else {
+    $('#store').innerHTML = '<p class="muted">执行全流程后显示储能记账。</p>';
+  }
+  $('#carsTable').querySelector('tbody').innerHTML = (state?.cars ?? []).map(c => `<tr>
+    <td class="mono"><b>${esc(c.id)}</b></td><td class="mono">${esc(c.version)}</td>
+    <td class="mono">${c.zones.join('、')}</td>
+    <td>${c.accessible ? '是' : '否'}</td><td>${c.emptyKg}</td>
+    <td class="mono">${esc(c.position ?? '—')}</td>
+    <td><span class="badge ${c.status === 'released' || c.status === 'in-service-throughout' ? 'good' : c.status === 'emergency-helper' ? 'warn' : 'info'}">${esc(c.status)}</span></td>
+  </tr>`).join('');
+}
+
+async function renderEvents() {
+  const data = await api('/api/events?count=500');
+  const rows = data.frames.slice(-120).reverse();
+  $('#eventsTable').querySelector('tbody').innerHTML = rows.map(f => `<tr>
+    <td class="muted">${f.index}</td><td class="mono">${f.receivedAt}</td>
+    <td><span class="dot ${f.source === 'simulated' ? 'sim' : f.source === 'injected' ? 'inj' : 'imp'}"></span>${esc(f.source)}</td>
+    <td class="mono">${esc(f.device)}</td><td>${esc(f.type)}</td>
+    <td class="mono muted" style="max-width:520px;white-space:normal;word-break:break-all">${esc(JSON.stringify(f.payload))}</td>
+  </tr>`).join('');
+}
+
+async function refresh() {
+  const [r, state] = await Promise.all([api('/api/report'), api('/api/state')]);
+  renderCards(r, state); renderDecision(r); renderBookings(r); renderComparisons(r); renderMaintenance(r, state);
+  await renderEvents();
+}
+
+$('#runBtn').addEventListener('click', async () => {
+  const btn = $('#runBtn'); btn.disabled = true; btn.textContent = '执行中…';
+  try {
+    const strategy = $('#strategy').value;
+    const res = await api('/api/scenario/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ strategy }) });
+    await refresh();
+    toast(`全流程完成：接走 ${res.pickedUpBookings.length} 单；有效对照 ${res.comparisons.validPairs.length} 组；E1 可进入 ${res.reentry[0].zones.join('/')}`);
+  } catch (e) { toast('执行失败：' + e.message, false); }
+  finally { btn.disabled = false; btn.textContent = '▶ 重新执行全流程'; }
+});
+$('#resetBtn').addEventListener('click', async () => {
+  try { await api('/api/reset', { method: 'POST' }); await refresh(); toast('已重置为导入证据（报告视图将在下次运行后重建）'); }
+  catch (e) { toast('重置失败：' + e.message, false); }
+});
+
+refresh().catch(e => { $('#health').textContent = '离线'; $('#health').className = 'badge bad'; toast('加载失败：' + e.message, false); });
+</script>
+</body>
+</html>

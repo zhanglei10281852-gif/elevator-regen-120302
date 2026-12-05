@@ -7,6 +7,10 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node server.mjs",
+    "serve": "node cli.mjs serve",
+    "scenario": "node run-scenario.mjs",
+    "inspect": "node inspect-inputs.mjs inputs"
   }
 }

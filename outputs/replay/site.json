@@ -1,0 +1,83 @@
+{
+  "cars": {
+    "E1": {
+      "zones": [
+        "L",
+        "M",
+        "H"
+      ],
+      "accessible": true,
+      "version": "a1",
+      "emptyKg": 650
+    },
+    "E2": {
+      "zones": [
+        "L",
+        "M",
+        "H"
+      ],
+      "accessible": true,
+      "version": "b2",
+      "emptyKg": 730
+    },
+    "E3": {
+      "zones": [
+        "L",
+        "M"
+      ],
+      "accessible": false,
+      "version": "c1",
+      "emptyKg": 520
+    }
+  },
+  "slots": {
+    "U1": {
+      "car": "E1",
+      "target": "v3",
+      "testS": 32,
+      "loadBandKg": [
+        0,
+        45
+      ],
+      "reserveWh": 90
+    }
+  },
+  "dc": {
+    "store": {
+      "maxWh": 600,
+      "usableRateW": 13500,
+      "auxDischargeW": 2500
+    },
+    "meter": {
+      "modulusWh": 800,
+      "correctionWh": 2
+    }
+  },
+  "bookings": {
+    "U8": {
+      "origin": "L",
+      "target": "H",
+      "accessible": true,
+      "pick": [
+        111,
+        154
+      ],
+      "people": 3
+    },
+    "U9": {
+      "origin": "L",
+      "target": "M",
+      "accessible": false,
+      "pick": [
+        137,
+        194
+      ],
+      "people": 2
+    }
+  },
+  "comparison": {
+    "loadGapKg": 18,
+    "minAbsorptionWh": 85,
+    "maxClockSkewS": 2
+  }
+}
